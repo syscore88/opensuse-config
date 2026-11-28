@@ -543,7 +543,7 @@ SYSTEM_PKGS=(
     gamemode gamescope mangohud libvkd3d1 wine-staging wine-mono wine-gecko winetricks
     cmake meson patterns-devel-base-devel_basis ghostwriter
     kernel-devel linux-glibc-devel libelf-devel
-    qmmp ninja pkgconf-pkg-config clang llvm pipewire-alsa
+    audacious ninja pkgconf-pkg-config clang llvm pipewire-alsa
     google-chrome-stable brave-origin flatpak zram-generator
     virt-manager qemu-tools libvirt libvirt-daemon-qemu
     libxcb1 libQt6Core6 libQt6Gui6 libQt6Widgets6 libQt6Qml6 libQt6QmlWorkerScript6
@@ -552,7 +552,7 @@ SYSTEM_PKGS=(
 )
 
 PKGS_32BIT=(
-    mangohud-32bit libgamemode0-32bit libgamemodeauto0-32bit libvkd3d1-32bit wine-staging-32bit
+    mangohud-32bit libgamemode0-32bit libgamemodeauto0-32bit libvkd3d1-32bit
     libopenal1-32bit libXdamage1-32bit libXtst6-32bit
     libgtk-2_0-0-32bit libgtk-3-0-32bit
     libpulse0-32bit libpipewire-0_3-0-32bit alsa-plugins-pulse-32bit pipewire-alsa-32bit
