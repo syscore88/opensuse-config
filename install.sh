@@ -38,7 +38,6 @@ SUDO_READY=0
 USE_RUN0=0
 SUDO_KEEPALIVE_PID=""
 QUIET_WARNS=0
-ZYPPER_LOCKED_PKGS=()
 RUN0_NOPASSWD_FILE="/etc/polkit-1/rules.d/51-run0-nopasswd.rules"
 SUDOERS_NOPASSWD_FILE="/etc/sudoers.d/99-temp-installer"
 
@@ -93,9 +92,6 @@ cleanup_on_exit() {
     rm -f "$TMP_LOG"
 
     if [ "${SUDO_READY:-0}" = "1" ]; then
-        if [ "${#ZYPPER_LOCKED_PKGS[@]}" -gt 0 ]; then
-            _sudo_n env ZYPP_LOCK_TIMEOUT=10 zypper --non-interactive removelock "${ZYPPER_LOCKED_PKGS[@]}" >/dev/null 2>&1
-        fi
         local do_reboot=0
         [ "$exit_code" -eq 0 ] && [ "${DO_REBOOT:-0}" = "1" ] && do_reboot=1
         _sudo_n sh -c 'rm -f "$1" "$2"; systemctl try-restart polkit 2>/dev/null; if [ "$3" = 1 ]; then systemctl reboot; fi' _ \
@@ -437,21 +433,11 @@ TO_REMOVE=(
     kaddressbook kdepim-runtime akonadi-server akregator transmission-qt
     epiphany decibels korganizer kwalletmanager rhythmbox showtime
     gnome-calendar gnome-clocks gnome-user-docs gnome-contacts exaile mpv
-    evolution evolution-ews evolution-data-server
+    evolution evolution-ews
     evolution-bogofilter evolution-spamassassin pragha juk
     gnome-maps gnome-weather yelp totem parole gnome-music
 )
 wait_for_zypper_lock
-
-CORE_PKGS=(plasma6-desktop plasma6-workspace gnome-shell gnome-session gdm plasma6-login-manager cosmic-session NetworkManager sudo systemd)
-EXISTING_LOCKS="$(sudo zypper --non-interactive locks 2>/dev/null || true)"
-for core in "${CORE_PKGS[@]}"; do
-    pkg_installed "$core" || continue
-    grep -qw -- "$core" <<< "$EXISTING_LOCKS" && continue
-    if sudo zypper --non-interactive addlock "$core"; then
-        ZYPPER_LOCKED_PKGS+=("$core")
-    fi
-done
 
 INSTALLED_PACKAGES=()
 for pkg in "${TO_REMOVE[@]}"; do
@@ -474,12 +460,6 @@ if [ "${#INSTALLED_PACKAGES[@]}" -gt 0 ]; then
         if [ "${#STILL_INSTALLED[@]}" -gt 0 ]; then
             log_quiet "Nie udało się usunąć: ${STILL_INSTALLED[*]}" "Could not remove: ${STILL_INSTALLED[*]}"
         fi
-    fi
-fi
-
-if [ "${#ZYPPER_LOCKED_PKGS[@]}" -gt 0 ]; then
-    if sudo zypper --non-interactive removelock "${ZYPPER_LOCKED_PKGS[@]}"; then
-        ZYPPER_LOCKED_PKGS=()
     fi
 fi
 
