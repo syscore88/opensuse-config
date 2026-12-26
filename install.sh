@@ -518,7 +518,7 @@ show_progress 5 $TOTAL_STEPS "$MSG_PHASE_2"
 SYSTEM_PKGS=(
     dconf-editor fastfetch unrar git mc android-tools pv zenity innoextract krita
     audacity gimp gmic gimp-plugin-gmic mixxx kdenlive soundconverter handbrake-gtk
-    telegram-desktop qbittorrent zsh faugus-launcher gnome-disk-utility
+    telegram-desktop qbittorrent zsh faugus-launcher gnome-disk-utility cnf cnf-zsh
     bleachbit makeself vim cdemu-daemon cdemu-client vlc
     gamemode gamescope mangohud libvkd3d1 wine-staging wine-mono wine-gecko winetricks
     cmake meson patterns-devel-base-devel_basis ghostwriter
@@ -1139,6 +1139,13 @@ fi
 show_progress 11 $TOTAL_STEPS "$MSG_PHASE_3"
 
 sudo systemctl enable --now fstrim.timer || true
+if command -v cnf &>/dev/null; then
+    sudo zypper --non-interactive refresh || true
+    printf '[Unit]\nDescription=Refresh zypper metadata\nWants=network-online.target\nAfter=network-online.target\n\n[Service]\nType=oneshot\nExecStart=/usr/bin/zypper --non-interactive refresh\n' | sudo tee /etc/systemd/system/zypper-refresh.service >/dev/null || true
+    printf '[Unit]\nDescription=Weekly zypper metadata refresh\n\n[Timer]\nOnCalendar=weekly\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n' | sudo tee /etc/systemd/system/zypper-refresh.timer >/dev/null || true
+    sudo systemctl daemon-reload || true
+    sudo systemctl enable --now zypper-refresh.timer || true
+fi
 sudo systemctl enable --now bluetooth || true
 echo "options btusb enable_autosuspend=0" | sudo tee /etc/modprobe.d/btusb.conf > /dev/null
 
@@ -1296,6 +1303,13 @@ if [[ -n "$ZSH_BIN" ]]; then
                 echo ""
                 echo "export LC_ALL=${SHELL_LOCALE}"
                 echo "export LC_MESSAGES=${SHELL_LOCALE}"
+            } >> ~/.zshrc
+        fi
+
+        if ! grep -q "zsh_command_not_found" ~/.zshrc; then
+            {
+                echo ""
+                echo "source /etc/zsh_command_not_found"
             } >> ~/.zshrc
         fi
     fi
